@@ -2,7 +2,6 @@ import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Page } from "./types";
 import ScrollToTop from "./ScrollToTop";
-import Footer from "shared/Footer/Footer";
 import Page404 from "containers/Page404/Page404";
 import ListingStayPage from "containers/ListingStayPage/ListingStayPage";
 import ListingStayMapPage from "containers/ListingStayPage/ListingStayMapPage";
@@ -10,8 +9,6 @@ import ListingStayDetailPage from "containers/ListingDetailPage/ListingStayDetai
 
 import SiteHeader from "containers/SiteHeader";
 import ListingFlightsPage from "containers/ListingFlightsPage/ListingFlightsPage";
-import FooterNav from "components/FooterNav";
-import useWindowSize from "hooks/useWindowResize";
 // import Tests from "components/Tests";
 
 export const pages: Page[] = [
@@ -25,7 +22,6 @@ export const pages: Page[] = [
 ];
 
 const MyRoutes = () => {
-  const WIN_WIDTH = useWindowSize().width || window.innerWidth;
   return (
     <BrowserRouter>
       <ScrollToTop />
@@ -39,8 +35,7 @@ const MyRoutes = () => {
         <Route element={<Page404 />} />
       </Routes>
 
-      {WIN_WIDTH < 768 && <FooterNav />}
-      <Footer />
+      {/* Footer removed for clean listing pages */}
     </BrowserRouter>
   );
 };
