@@ -3,8 +3,6 @@ import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { XMarkIcon } from "@heroicons/react/24/solid";
 import React, { Fragment, useState } from "react";
 import ButtonSubmit from "./ButtonSubmit";
-import CarsSearchForm from "./CarsSearchForm";
-import ExperiencesSearchForm from "./ExperiencesSearchForm";
 import FlightSearchForm from "./FlightSearchForm";
 import StaySearchForm from "./StaySearchForm";
 import { useTimeoutFn } from "react-use";
@@ -85,7 +83,7 @@ const HeroSearchForm2Mobile = () => {
                       </div>
 
                       <Tab.List className="pt-12 flex w-full justify-center font-semibold text-sm sm:text-base text-neutral-500 dark:text-neutral-400 space-x-6 sm:space-x-8">
-                        {["Stay", "Experiences", "Cars", "Flights"].map(
+                        {["Stay", "Flights"].map(
                           (item, index) => (
                             <Tab key={index} as={Fragment}>
                               {({ selected }) => (
@@ -115,22 +113,11 @@ const HeroSearchForm2Mobile = () => {
                               <StaySearchForm />
                             </div>
                           </Tab.Panel>
-                          {/* <Tab.Panel>
-                            <div className="transition-opacity animate-[myblur_0.4s_ease-in-out]">
-                              <ExperiencesSearchForm />
-                            </div>
-                          </Tab.Panel>
-                          <Tab.Panel>
-                            <div className="transition-opacity animate-[myblur_0.4s_ease-in-out]">
-                              <CarsSearchForm />
-                            </div>
-                          </Tab.Panel>
                           <Tab.Panel>
                             <div className="transition-opacity animate-[myblur_0.4s_ease-in-out]">
                               <FlightSearchForm />
                             </div>
-                          </Tab.Panel> 
-                        */}
+                          </Tab.Panel>
                         </Tab.Panels>
                       </div>
                       <div className="px-4 py-3 bg-white dark:bg-neutral-900 border-t border-neutral-200 dark:border-neutral-700 flex justify-between">

@@ -7,9 +7,6 @@ import { Link } from "react-router-dom";
 import BtnLikeIcon from "components/BtnLikeIcon/BtnLikeIcon";
 // import SaleOffBadge from "components/SaleOffBadge/SaleOffBadge";
 import Badge from "shared/Badge/Badge";
-import {
-  CubeIcon
-} from "@heroicons/react/24/outline";
 import ThreeDBadge from "components/SaleOffBadge/3DBadge";
 
 export interface StayCardHProps {
@@ -30,7 +27,6 @@ const StayCardH: FC<StayCardHProps> = ({
     title,
     href,
     like,
-    saleOff,
     isAds,
     price,
     reviewStart,

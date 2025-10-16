@@ -4,9 +4,7 @@ import { useState, Fragment, FC } from "react";
 import "leaflet/dist/leaflet.css";
 import StayCard from "../StayCard/StayCard";
 import { Transition } from "@headlessui/react";
-import { CarDataType, ExperiencesDataType, StayDataType } from "data/types";
-import CarCard from "components/CarCard/CarCard";
-import ExperiencesCard from "components/ExperiencesCard/ExperiencesCard";
+import { StayDataType } from "data/types";
 
 export interface NumberMarkerProps {
   className?: string;
@@ -16,8 +14,6 @@ export interface NumberMarkerProps {
   isHovered?: boolean;
   isSelected?: boolean;
   listing?: StayDataType;
-  experiences?: ExperiencesDataType;
-  car?: CarDataType;
   id?: string | number;
   children?: React.ReactNode;
 }
@@ -29,11 +25,9 @@ const NumberMarker: FC<NumberMarkerProps> = ({
   isHovered,
   isSelected,
   listing,
-  experiences,
-  car,
   id,
 }) => {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen] = useState(true);
 
   const icon = L.divIcon({
     html: `
@@ -75,14 +69,6 @@ const NumberMarker: FC<NumberMarkerProps> = ({
               {listing && (
                 <StayCard size="small" data={listing} className="shadow-2xl" />
               )}
-              {experiences && (
-            <ExperiencesCard
-              size="small"
-              data={experiences}
-              className="shadow-2xl bg-white dark:bg-neutral-900 pt-3 px-3 rounded-3xl"
-            />
-          )}
-               {car && <CarCard size="small" data={car} className="shadow-2xl " />}
             </div>
           </Transition>
         </Popup>

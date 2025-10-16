@@ -1,11 +1,11 @@
 import __stayListing from "./jsons/__stayListing.json";
-import __carsListing from "./jsons/__carsListing.json";
 import __experiencesListing from "./jsons/__experiencesListing.json";
 import {
   DEMO_STAY_CATEGORIES,
   DEMO_EXPERIENCES_CATEGORIES,
 } from "./taxonomies";
 import {  ExperiencesDataType, StayDataType } from "./types";
+import { DEMO_AUTHORS } from "./authors";
 
 
 const DEMO_STAY_LISTINGS = __stayListing.map((post, index): StayDataType => {

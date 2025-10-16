@@ -1,13 +1,8 @@
-import {
-  HeartIcon,
-  MagnifyingGlassIcon,
-  UserCircleIcon,
-} from "@heroicons/react/24/outline";
+import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { RootState } from "features/store";
 import React, { useEffect, useRef } from "react";
 import { useSelector } from "react-redux";
 import { Link, useLocation } from "react-router-dom";
-import { PathName } from "routers/types";
 import MenuBar from "shared/MenuBar/MenuBar";
 import isInViewport from "utils/isInViewport";
 
@@ -15,26 +10,12 @@ let WIN_PREV_POSITION = window.pageYOffset;
 
 interface NavItem {
   name: string;
-  link?: PathName;
+  link?: string;
   icon: any;
 }
 
 const NAV: NavItem[] = [
-  {
-    name: "Explore",
-    link: "/",
-    icon: MagnifyingGlassIcon,
-  },
-  {
-    name: "Wishlists",
-    link: "/account-savelists",
-    icon: HeartIcon,
-  },
-  {
-    name: "Log in",
-    link: "/account",
-    icon: UserCircleIcon,
-  },
+  { name: "Explore", link: "/", icon: MagnifyingGlassIcon },
   {
     name: "Menu",
     icon: MenuBar,

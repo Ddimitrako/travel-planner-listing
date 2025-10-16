@@ -1,10 +1,8 @@
 import React, { FC, useEffect, useState } from "react";
-import ExperiencesSearchForm from "./ExperiencesSearchForm";
 import StaySearchForm, { StaySearchFormFields } from "./StaySearchForm";
-import RentalCarSearchForm from "./RentalCarSearchForm";
 import FlightSearchForm from "./FlightSearchForm";
 
-export type SearchTab = "Stays" | "Experiences" | "Cars" | "Flights";
+export type SearchTab = "Stays" | "Flights";
 
 export interface HeroSearchFormProps {
   className?: string;
@@ -12,7 +10,7 @@ export interface HeroSearchFormProps {
   onTabChange?: (tab: SearchTab) => void;
   defaultFieldFocus?: StaySearchFormFields;
 }
-const TABS: SearchTab[] = ["Stays", "Experiences", "Cars", "Flights"];
+const TABS: SearchTab[] = ["Stays", "Flights"];
 
 const HeroSearchForm: FC<HeroSearchFormProps> = ({
   className = "",
@@ -62,10 +60,6 @@ const HeroSearchForm: FC<HeroSearchFormProps> = ({
     switch (tabActive) {
       case "Stays":
         return <StaySearchForm defaultFieldFocus={defaultFieldFocus} />;
-      case "Experiences":
-        return <ExperiencesSearchForm />;
-      case "Cars":
-        return <RentalCarSearchForm />;
       case "Flights":
         return <FlightSearchForm />;
 

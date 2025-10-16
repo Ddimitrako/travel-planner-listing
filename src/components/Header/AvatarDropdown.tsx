@@ -1,37 +1,12 @@
 import { Popover, Transition } from "@headlessui/react";
-import {
-  UserCircleIcon,
-  ChatBubbleBottomCenterTextIcon,
-  HeartIcon,
-  HomeIcon,
-  ArrowRightOnRectangleIcon,
-  LifebuoyIcon,
-} from "@heroicons/react/24/outline";
+import { UserCircleIcon, HomeIcon, ArrowRightOnRectangleIcon, LifebuoyIcon } from "@heroicons/react/24/outline";
 import { Fragment } from "react";
 import { Link } from "react-router-dom";
 import Avatar from "shared/Avatar/Avatar";
 
 const solutions = [
-  {
-    name: "Account",
-    href: "/author",
-    icon: UserCircleIcon,
-  },
-  {
-    name: "Messages",
-    href: "##",
-    icon: ChatBubbleBottomCenterTextIcon,
-  },
-  {
-    name: "Wishlists",
-    href: "/account-savelists",
-    icon: HeartIcon,
-  },
-  {
-    name: "Booking",
-    href: "##",
-    icon: HomeIcon,
-  },
+  { name: "Stays", href: "/listing-stay", icon: HomeIcon },
+  { name: "Flights", href: "/listing-flights", icon: UserCircleIcon },
 ];
 
 const solutionsFoot = [

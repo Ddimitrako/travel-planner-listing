@@ -2,7 +2,6 @@ import { Dialog, Transition } from "@headlessui/react";
 import { XMarkIcon } from "@heroicons/react/24/solid";
 import { DateRage } from "data/types"; 
 import { GuestsObject } from "components/HeroSearchForm2Mobile/GuestsInput";
-import CheckOutPage from "containers/CheckOutPage/CheckOutPage";
 import React, { FC, Fragment, useState } from "react";
 
 interface ModalReserveMobileProps {
@@ -74,8 +73,11 @@ const ModalReserveMobile: FC<ModalReserveMobileProps> = ({
                     </div>
 
                     <div className="flex-1 pt-12 py-1 flex flex-col ">
-                      <div className="flex-1 bg-white dark:bg-neutral-900">
-                        <CheckOutPage />
+                      <div className="flex-1 bg-white dark:bg-neutral-900 p-6">
+                        <h3 className="text-lg font-semibold mb-2">Reserve</h3>
+                        <p className="text-sm text-neutral-600 dark:text-neutral-300">
+                          Reservation flow is not available in this build.
+                        </p>
                       </div>
                     </div>
                   </>

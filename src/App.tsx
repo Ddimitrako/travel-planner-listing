@@ -2,7 +2,7 @@ import React from "react";
 import MyRouter from "routers/index";
 import { Provider } from "react-redux";
 import bookingReducer from "features/bookingSlice";
-import { configureStore, getDefaultMiddleware } from "@reduxjs/toolkit";
+import { configureStore } from "@reduxjs/toolkit";
 
 const store = configureStore({
   reducer: {
