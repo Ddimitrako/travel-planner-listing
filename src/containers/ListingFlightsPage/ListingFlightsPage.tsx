@@ -1,5 +1,5 @@
 import BgGlassmorphism from "components/BgGlassmorphism/BgGlassmorphism";
-import SectionHeroArchivePage from "components/SectionHeroArchivePage/SectionHeroArchivePage";
+import HeroSearchForm from "components/HeroSearchForm2/HeroSearchForm";
 import React, { FC } from "react";
 import SectionGridFilterCard from "./SectionGridFilterCard";
 import { Helmet } from "react-helmet";
@@ -20,11 +20,10 @@ const ListingFlightsPage: FC<ListingFlightsPageProps> = ({ className = "" }) => 
       <BgGlassmorphism />
 
       <div className="container relative">
-        {/* Hero */}
-        <SectionHeroArchivePage
-          currentPage="Flights"
-          className="pt-10 pb-24 lg:pb-28 lg:pt-16 "
-        />
+        {/* SEARCH ONLY */}
+        <div className="pt-10 pb-10 lg:pt-12 lg:pb-12">
+          <HeroSearchForm defaultTab="Flights" />
+        </div>
 
         {/* Results only */}
         <SectionGridFilterCard className="pb-24 lg:pb-28" />
@@ -34,4 +33,3 @@ const ListingFlightsPage: FC<ListingFlightsPageProps> = ({ className = "" }) => 
 };
 
 export default ListingFlightsPage;
-

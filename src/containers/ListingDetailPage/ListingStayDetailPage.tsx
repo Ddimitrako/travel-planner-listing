@@ -23,9 +23,7 @@ import Input from "shared/Input/Input";
 import NcImage from "shared/NcImage/NcImage";
 import LikeSaveBtns from "./LikeSaveBtns";
 import ModalPhotos from "./ModalPhotos";
-import BackgroundSection from "components/BackgroundSection/BackgroundSection";
-import SectionSliderNewCategories from "components/SectionSliderNewCategories/SectionSliderNewCategories";
-import SectionSubscribe2 from "components/SectionSubscribe2/SectionSubscribe2";
+// Extra sections removed: BackgroundSection, SectionSliderNewCategories, SectionSubscribe2
 import StayDatesRangeInput from "components/HeroSearchForm/StayDatesRangeInput";
 import MobileFooterSticky from "./MobileFooterSticky";
 // Redux Toolkit
@@ -923,26 +921,7 @@ const ListingStayDetailPage: FC<ListingStayDetailPageProps> = ({
       {/* STICKY FOOTER MOBILE */}
       {!isPreviewMode && <MobileFooterSticky />}
 
-      {/* OTHER SECTION */}
-      {!isPreviewMode && (
-        <div className="container py-24 lg:py-32">
-          {/* SECTION 1 */}
-          <div className="relative py-16">
-            <BackgroundSection />
-            <SectionSliderNewCategories
-              heading="Explore by types of stays"
-              subHeading="Explore houses based on 10 types of stays"
-              categoryCardType="card5"
-              itemPerRow={5}
-              sliderStyle="style2"
-              uniqueClassName={"ListingStayDetailPage1"}
-            />
-          </div>
-
-          {/* SECTION */}
-          <SectionSubscribe2 className="pt-24 lg:pt-32" />
-        </div>
-      )}
+      {/* Extra sections removed for clean detail page */}
     </div>
   );
 };

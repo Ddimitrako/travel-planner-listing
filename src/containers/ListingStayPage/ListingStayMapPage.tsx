@@ -1,6 +1,6 @@
 import React, { FC } from "react";
 import BgGlassmorphism from "components/BgGlassmorphism/BgGlassmorphism";
-import SectionHeroArchivePage from "components/SectionHeroArchivePage/SectionHeroArchivePage";
+import HeroSearchForm from "components/HeroSearchForm2/HeroSearchForm";
 import SectionGridHasMap from "./SectionGridHasMap";
 import { Helmet } from "react-helmet";
 
@@ -21,12 +21,9 @@ const ListingStayMapPage: FC<ListingStayMapPageProps> = ({
       </Helmet>
       <BgGlassmorphism />
 
-      {/* SECTION HERO */}
-      <div className="container pt-10 pb-24 lg:pt-16 lg:pb-28">
-        <SectionHeroArchivePage
-          currentPage="Stays"
-          //  currentTab="Stays"
-        />
+      {/* SEARCH ONLY */}
+      <div className="container pt-10 pb-10 lg:pt-12 lg:pb-12">
+        <HeroSearchForm defaultTab="Stays" />
       </div>
 
       {/* SECTION */}

@@ -1,5 +1,5 @@
 import BgGlassmorphism from "components/BgGlassmorphism/BgGlassmorphism";
-import SectionHeroArchivePage from "components/SectionHeroArchivePage/SectionHeroArchivePage";
+import HeroSearchForm from "components/HeroSearchForm2/HeroSearchForm";
 import React, { FC } from "react";
 import SectionGridFilterCard from "./SectionGridFilterCard";
 import { Helmet } from "react-helmet";
@@ -20,12 +20,10 @@ const ListingStayPage: FC<ListingStayPageProps> = ({ className = "" }) => {
       <BgGlassmorphism />
 
       <div className="container relative overflow-hidden">
-        {/* SECTION HERO */}
-        <SectionHeroArchivePage
-          currentPage="Stays"
-          // currentTab="Stays"
-          className="pt-10 pb-24 lg:pb-28 lg:pt-16 "
-        />
+        {/* SEARCH ONLY */}
+        <div className="pt-10 pb-10 lg:pt-12 lg:pb-12">
+          <HeroSearchForm defaultTab="Stays" />
+        </div>
 
         {/* SECTION */}
         <SectionGridFilterCard className="pb-24 lg:pb-28" />
