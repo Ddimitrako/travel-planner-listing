@@ -1,25 +1,24 @@
-import React, { useState } from "react";
-import { FC } from "react";
-import { useEffect } from "react";
+import React, { FC, useEffect, useMemo, useRef, useState } from "react";
 import ClearDataButton from "./ClearDataButton";
-import { useRef } from "react";
 import useOutsideAlerter from "hooks/useOutsideAlerter";
+import { apiClient } from "api/client";
 
 export interface LocationInputProps {
   defaultValue: string;
   onChange?: (value: string) => void;
   onInputDone?: (value: string) => void;
+  onLocationSelected?: (payload: { id: number; name: string }) => void;
   placeHolder?: string;
   desc?: string;
   className?: string;
   autoFocus?: boolean;
 }
-
 const LocationInput: FC<LocationInputProps> = ({
   defaultValue,
   autoFocus = false,
   onChange,
   onInputDone,
+  onLocationSelected,
   placeHolder = "Location",
   desc = "Where are you going?",
   className = "nc-flex-1.5",
@@ -29,6 +28,9 @@ const LocationInput: FC<LocationInputProps> = ({
 
   const [value, setValue] = useState(defaultValue);
   const [showPopover, setShowPopover] = useState(autoFocus);
+  const [query, setQuery] = useState("");
+  const [suggestions, setSuggestions] = useState<Array<{ id: number; name: string; country?: string }>>([]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     setValue(defaultValue);
@@ -53,68 +55,55 @@ const LocationInput: FC<LocationInputProps> = ({
     }
   }, [showPopover]);
 
-  const handleSelectLocation = (item: string) => {
-    setValue(item);
-    onInputDone && onInputDone(item);
+  const handleSelectLocation = (item: { id: number; name: string }) => {
+    setValue(item.name);
+    onInputDone && onInputDone(item.name);
+    onLocationSelected && onLocationSelected(item);
     setShowPopover(false);
   };
 
+  // Fetch autocomplete from backend
+  useEffect(() => {
+    const q = query.trim();
+    let cancelled = false;
+    if (q.length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    setLoading(true);
+    apiClient
+      .autocompleteLocations(q)
+      .then((items) => {
+        if (cancelled) return;
+        setSuggestions(items.map((i) => ({ id: i.id, name: i.name, country: i.country })));
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setSuggestions([]);
+      })
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [query]);
+
   const renderRecentSearches = () => {
-    return (
-      <>
-        <h3 className="block mt-2 sm:mt-0 px-4 sm:px-8 font-semibold text-base text-neutral-800 dark:text-neutral-100">
-          Recent searches
-        </h3>
-        <div className="mt-2">
-          {[
-            "Hamptons, Suffolk County, NY",
-            "Las Vegas, NV, United States",
-            "Ueno, Taito, Tokyo",
-            "Ikebukuro, Toshima, Tokyo",
-          ].map((item) => (
-            <span
-              onClick={() => handleSelectLocation(item)}
-              key={item}
-              className="flex px-4 sm:px-6 items-center space-x-3 py-4 hover:bg-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
-            >
-              <span className="block text-neutral-400">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 sm:h-6 w-4 sm:w-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-              </span>
-              <span className=" block text-neutral-700 dark:text-neutral-200">
-                {item}
-              </span>
-            </span>
-          ))}
-        </div>
-      </>
-    );
+    return null;
   };
 
   const renderSearchValue = () => {
     return (
       <>
-        {[
-          "Ha Noi, Viet Nam",
-          "San Diego, CA",
-          "Humboldt Park, Chicago, IL",
-          "Bangor, Northern Ireland",
-        ].map((item) => (
+        {loading && (
+          <div className="px-4 py-2 text-sm text-neutral-500">Loading...</div>
+        )}
+        {!loading && suggestions.length === 0 && (
+          <div className="px-4 py-2 text-sm text-neutral-500">No results</div>
+        )}
+        {suggestions.map((sug) => (
           <span
-            onClick={() => handleSelectLocation(item)}
-            key={item}
+            onClick={() => handleSelectLocation({ id: sug.id, name: sug.name })}
+            key={sug.id}
             className="flex px-4 sm:px-6 items-center space-x-3 py-4 hover:bg-neutral-100 dark:hover:bg-neutral-700 cursor-pointer"
           >
             <span className="block text-neutral-400">
@@ -139,9 +128,7 @@ const LocationInput: FC<LocationInputProps> = ({
                 />
               </svg>
             </span>
-            <span className="block text-neutral-700 dark:text-neutral-200">
-              {item}
-            </span>
+            <span className="block text-neutral-700 dark:text-neutral-200">{sug.name}{sug.country ? `, ${sug.country}` : ""}</span>
           </span>
         ))}
       </>
@@ -162,7 +149,12 @@ const LocationInput: FC<LocationInputProps> = ({
             placeholder={placeHolder}
             value={value}
             autoFocus={showPopover}
-            onChange={(e) => setValue(e.currentTarget.value)}
+            onChange={(e) => {
+              const v = e.currentTarget.value;
+              setValue(v);
+              setQuery(v);
+              onChange && onChange(v);
+            }}
             ref={inputRef}
           />
           <span className="block mt-0.5 text-sm text-neutral-400 font-light ">

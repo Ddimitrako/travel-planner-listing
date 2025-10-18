@@ -5,7 +5,7 @@ export interface LocationStates {
   "/listing-flights"?: {};
   "/listing-stay"?: {};
   "/listing-stay-map"?: {};
-  "/listing-stay-detail"?: {};
+  "/listing-stay-detail/:hotelId"?: {};
 }
 
 export type PathName = keyof LocationStates;

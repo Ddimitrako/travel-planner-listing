@@ -16,7 +16,9 @@ let OPTIONS = {
 };
 let OBSERVER: IntersectionObserver | null = null;
 const PAGES_HIDE_HEADER_BORDER: PathName[] = [
-  "/listing-stay-detail",
+  "/listing-stay",
+  "/listing-stay-map",
+  "/listing-flights",
 ];
 
 const SiteHeader = () => {

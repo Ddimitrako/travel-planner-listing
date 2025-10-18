@@ -2,11 +2,13 @@ import React from "react";
 import MyRouter from "routers/index";
 import { Provider } from "react-redux";
 import bookingReducer from "features/bookingSlice";
+import searchResultsReducer from "features/searchResultsSlice";
 import { configureStore } from "@reduxjs/toolkit";
 
 const store = configureStore({
   reducer: {
     booking: bookingReducer,
+    searchResults: searchResultsReducer,
     // selectedBooking: selectedBookingReducer,
   },
   // to fix the problem from redux-persist. redux-toolkit

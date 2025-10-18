@@ -1,61 +1,48 @@
-import { CustomLink } from "data/types";
 import React, { FC } from "react";
-import { Link } from "react-router-dom";
 import twFocusClass from "utils/twFocusClass";
-
-const DEMO_PAGINATION: CustomLink[] = [
-  {
-    label: "1",
-    href: "#",
-  },
-  {
-    label: "2",
-    href: "#",
-  },
-  {
-    label: "3",
-    href: "#",
-  },
-  {
-    label: "4",
-    href: "#",
-  },
-];
 
 export interface PaginationProps {
   className?: string;
+  page?: number;
+  pageSize?: number;
+  total?: number;
+  onChange?: (page: number) => void;
 }
 
-const Pagination: FC<PaginationProps> = ({ className = "" }) => {
-  const renderItem = (pag: CustomLink, index: number) => {
-    if (index === 0) {
-      // RETURN ACTIVE PAGINATION
-      return (
-        <span
-          key={index}
-          className={`inline-flex w-11 h-11 items-center justify-center rounded-full bg-primary-6000 text-white ${twFocusClass()}`}
-        >
-          {pag.label}
-        </span>
-      );
-    }
-    // RETURN UNACTIVE PAGINATION
+const range = (start: number, end: number) =>
+  Array.from({ length: end - start + 1 }, (_, i) => start + i);
+
+const Pagination: FC<PaginationProps> = ({ className = "", page = 1, pageSize = 20, total = 0, onChange }) => {
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const current = Math.min(Math.max(1, page), totalPages);
+
+  const pagesToShow = () => {
+    const maxButtons = 7;
+    if (totalPages <= maxButtons) return range(1, totalPages);
+    const left = Math.max(1, current - 2);
+    const right = Math.min(totalPages, left + maxButtons - 1);
+    return range(left, right);
+  };
+
+  const renderBtn = (label: string | number, active = false, disabled = false, targetPage?: number) => {
+    const clsActive = active ? "bg-primary-6000 text-white" : "bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-6000 dark:text-neutral-400 dark:bg-neutral-900 dark:hover:bg-neutral-800 dark:border-neutral-700";
     return (
-      <Link
-        key={index}
-        className={`inline-flex w-11 h-11 items-center justify-center rounded-full bg-white hover:bg-neutral-100 border border-neutral-200 text-neutral-6000 dark:text-neutral-400 dark:bg-neutral-900 dark:hover:bg-neutral-800 dark:border-neutral-700 ${twFocusClass()}`}
-        to={pag.href}
+      <button
+        key={String(label)}
+        disabled={disabled}
+        onClick={() => targetPage && onChange && onChange(targetPage)}
+        className={`inline-flex w-11 h-11 items-center justify-center rounded-full ${clsActive} disabled:opacity-50 ${twFocusClass()}`}
       >
-        {pag.label}
-      </Link>
+        {label}
+      </button>
     );
   };
 
   return (
-    <nav
-      className={`nc-Pagination inline-flex space-x-1 text-base font-medium ${className}`}
-    >
-      {DEMO_PAGINATION.map(renderItem)}
+    <nav className={`nc-Pagination inline-flex space-x-1 text-base font-medium ${className}`}>
+      {renderBtn("Prev", false, current <= 1, current - 1)}
+      {pagesToShow().map((p) => renderBtn(String(p), p === current, false, p))}
+      {renderBtn("Next", false, current >= totalPages, current + 1)}
     </nav>
   );
 };

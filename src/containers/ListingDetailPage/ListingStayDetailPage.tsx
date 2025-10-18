@@ -36,6 +36,9 @@ import {
 } from "features/bookingSlice";
 import { useParams } from "react-router-dom";
 import { DEMO_STAY_LISTINGS } from "data/listings";
+import { apiClient } from "api/client";
+
+import { RootState } from "features/store";
 import { MapContainer, TileLayer } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -93,23 +96,73 @@ const Amenities_demos = [
   { name: "la-infinity", icon: "la-infinity" },
 ];
 
+interface BackendHotelDetails {
+  id: string;
+  name: string;
+  rating?: number;
+  stars?: number;
+  price?: { perNight?: number; currency?: string; total?: number };
+  thumbnail?: string;
+  location?: { city?: string; country?: string; address?: string; latitude?: number; longitude?: number };
+  amenities?: string[];
+  description?: string;
+  checkIn?: string;
+  checkOut?: string;
+  photos?: string[];
+}
+
 const ListingStayDetailPage: FC<ListingStayDetailPageProps> = ({
   className = "",
   isPreviewMode,
 }) => {
-  const { listingId } = useParams<{ listingId: string }>();
+  const { listingId } = useParams<{ listingId?: string; hotelId?: string }>();
+  const { hotelId } = useParams<{ hotelId?: string }>();
   const [listing, setListing] = useState<StayDataType | undefined | null>(null);
+  const [backendHotel, setBackendHotel] = useState<BackendHotelDetails | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [offers, setOffers] = useState<null | { rooms: Array<{ name: string; capacity?: number; amenities: string[]; options: Array<{ meal?: string; dailyPrices: number[]; price: { perNight?: number; total?: number; currency?: string }; refundableUntil?: string; paymentType?: string; }>; }> }>(null);
+  const booking = useSelector((s: RootState) => (s as any).booking);
 
   useEffect(() => {
-    // Simulate data retrieval from JSON file using the listingId
-    const fetchedListing = DEMO_STAY_LISTINGS.find(
-      
-      (listing) => listing.id === listingId // Removed Number() conversion
-      );
-    // console.log(DEMO_STAY_LISTINGS)
+    if (hotelId) {
+      setLoading(true);
+      (async () => {
+        try {
+          const details = await apiClient.getHotelDetails(hotelId);
+          let photos: string[] = [];
+          try {
+            const ph = await apiClient.getHotelPhotos(hotelId);
+            photos = ph.photos || [];
+          } catch {}
+          setBackendHotel({ ...details, photos: details.photos && details.photos.length ? details.photos : photos });
+        } catch (e) {
+          setBackendHotel(null);
+        } finally {
+          setLoading(false);
+        }
+      })();
+      return;
+    }
+    if (listingId) {
+      const fetchedListing = DEMO_STAY_LISTINGS.find((l) => l.id === listingId);
+      setListing(fetchedListing);
+    }
+  }, [hotelId, listingId]);
 
-    setListing(fetchedListing);
-  }, [listingId]);
+  // Fetch offers when hotelId + booking context available
+  useEffect(() => {
+    if (!hotelId) return;
+    const start = booking?.dateRange?.startDate?.format("YYYY-MM-DD");
+    const end = booking?.dateRange?.endDate?.format("YYYY-MM-DD");
+    const adults = booking?.guests?.guestAdults || 2;
+    const childCount = booking?.guests?.guestChildren || 0;
+    const childrenAges = childCount > 0 ? new Array(childCount).fill(7) : [];
+    if (!start || !end) return;
+    apiClient
+      .getHotelOffers({ hotelId, check_in: start, check_out: end, adults, children: childrenAges })
+      .then((res) => setOffers(res as any))
+      .catch(() => setOffers(null));
+  }, [hotelId, booking?.dateRange?.startDate, booking?.dateRange?.endDate, booking?.guests?.guestAdults, booking?.guests?.guestChildren]);
 
   const {
     address,
@@ -816,6 +869,107 @@ const ListingStayDetailPage: FC<ListingStayDetailPageProps> = ({
       </div>
     );
   };
+
+  if (loading) {
+    return (
+      <div className={`ListingDetailPage nc-ListingStayDetailPage ${className}`} data-nc-id="ListingStayDetailPage">
+        <div className="container py-20 text-center text-neutral-600">Loading...</div>
+      </div>
+    );
+  }
+
+  if (backendHotel) {
+    const priceText = backendHotel.price?.perNight
+      ? `${backendHotel.price.currency || ""} ${backendHotel.price.perNight} /night`
+      : "";
+    const addr = backendHotel.location?.address || [backendHotel.location?.city, backendHotel.location?.country].filter(Boolean).join(", ");
+    const photos = backendHotel.photos && backendHotel.photos.length > 0 ? backendHotel.photos : (backendHotel.thumbnail ? [backendHotel.thumbnail] : []);
+    return (
+      <div className={`ListingDetailPage nc-ListingStayDetailPage ${className}`} data-nc-id="ListingStayDetailPage">
+        <div className="container py-6">
+          <h1 className="text-2xl md:text-3xl font-semibold">{backendHotel.name}</h1>
+          <div className="mt-2 text-sm text-neutral-500">
+            {backendHotel.stars ? `${backendHotel.stars}★` : null} {backendHotel.rating ? ` · Rating ${backendHotel.rating}` : null} {addr ? ` · ${addr}` : null}
+          </div>
+          <div className="mt-2 text-sm text-neutral-500">
+            {backendHotel.stars ? `${backendHotel.stars}★` : null}
+            {backendHotel.rating ? ` · Rating ${backendHotel.rating}` : null}
+            {addr ? ` · ${addr}` : null}
+          </div>
+          {photos.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">
+              {photos.slice(0, 9).map((src, idx) => (
+                <img key={idx} src={src} alt={backendHotel.name} className="w-full h-60 object-cover rounded-xl" />
+              ))}
+            </div>
+          )}
+          <div className="mt-6 flex items-center justify-between">
+            <div className="text-lg font-medium">{priceText}</div>
+          </div>
+          {backendHotel.description && (
+            <div className="mt-6 whitespace-pre-line text-neutral-700 dark:text-neutral-200">{backendHotel.description}</div>
+          )}
+          {offers && offers.rooms && offers.rooms.length > 0 && (
+            <div className="mt-10">
+              <h2 className="text-2xl font-semibold">Available rooms</h2>
+              <div className="w-14 border-b border-neutral-200 dark:border-neutral-700 mt-2"></div>
+              <div className="mt-4 space-y-6">
+                {offers.rooms.map((room, idx) => (
+                  <div key={idx} className="border border-neutral-200 dark:border-neutral-700 rounded-xl p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="font-medium">
+                        {room.name} {room.capacity ? <span className="text-sm text-neutral-500">· up to {room.capacity} guests</span> : null}
+                      </div>
+                    </div>
+                    <div className="mt-3 grid gap-3">
+                      {room.options.slice(0, 6).map((opt, i) => (
+                        <div key={i} className="flex items-center justify-between bg-neutral-50 dark:bg-neutral-800 rounded-lg p-3">
+                          <div className="text-sm text-neutral-700 dark:text-neutral-200">
+                            {opt.meal ? `${opt.meal}` : "Room only"}
+                            {opt.refundableUntil ? <span className="ml-2 text-green-600">Free cancel until {opt.refundableUntil}</span> : null}
+                            {opt.paymentType ? <span className="ml-2 text-neutral-500">· {opt.paymentType}</span> : null}
+                          </div>
+                          <div className="text-sm">
+                            {opt.price?.perNight ? (
+                              <span className="font-semibold">{opt.price.currency || ""} {opt.price.perNight} /night</span>
+                            ) : null}
+                            {opt.price?.total ? (
+                              <span className="ml-2 text-neutral-500">total {opt.price.currency || ""} {opt.price.total}</span>
+                            ) : null}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <h3 className="font-semibold">Check-in / Check-out</h3>
+              <div className="text-neutral-600 dark:text-neutral-300 mt-2">
+                {backendHotel.checkIn ? <div>Check-in: {backendHotel.checkIn}</div> : null}
+                {backendHotel.checkOut ? <div>Check-out: {backendHotel.checkOut}</div> : null}
+              </div>
+            </div>
+            {backendHotel.amenities && backendHotel.amenities.length > 0 && (
+              <div>
+                <h3 className="font-semibold">Amenities</h3>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {backendHotel.amenities.slice(0, 24).map((a, i) => (
+                    <span key={i} className="px-2 py-1 text-xs rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200">
+                      {a}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

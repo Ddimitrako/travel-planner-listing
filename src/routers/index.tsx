@@ -16,7 +16,7 @@ export const pages: Page[] = [
   { path: "/", component: ListingStayPage, exact: true },
   { path: "/listing-stay", component: ListingStayPage },
   { path: "/listing-stay-map", component: ListingStayMapPage },
-  { path: "/listing-stay-detail", component: ListingStayDetailPage },
+  { path: "/listing-stay-detail/:hotelId", component: ListingStayDetailPage },
   // Flights
   { path: "/listing-flights", component: ListingFlightsPage },
 ];

@@ -6,6 +6,7 @@ import { CarDataType, DateRage } from "data/types";
 
 interface BookingState {
   location: string;
+  locationId?: number | null;
   dateRange: DateRage;
   guests: {
     guestAdults: number;
@@ -20,6 +21,7 @@ interface BookingState {
 
 const initialState: BookingState = {
   location: "",
+  locationId: null,
   dateRange: {
     startDate: moment(),
     endDate: moment().add(4, "days"),
@@ -42,6 +44,9 @@ const bookingSlice = createSlice({
   reducers: {
     setLocation(state, action: PayloadAction<string>) {
       state.location = action.payload;
+    },
+    setLocationId(state, action: PayloadAction<number | null | undefined>) {
+      state.locationId = action.payload ?? null;
     },
     setDateRange(state, action: PayloadAction<DateRage>) {
       const { startDate, endDate } = action.payload;
@@ -77,6 +82,7 @@ export type { BookingState };
 
 export const {
   setLocation,
+  setLocationId,
   setDateRange,
   setGuests,
   setSelectedCar,
