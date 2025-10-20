@@ -108,6 +108,9 @@ interface BackendHotelDetails {
   description?: string;
   checkIn?: string;
   checkOut?: string;
+  email?: string;
+  phone?: string;
+  postalCode?: string;
   photos?: string[];
 }
 
@@ -883,7 +886,27 @@ const ListingStayDetailPage: FC<ListingStayDetailPageProps> = ({
       ? `${backendHotel.price.currency || ""} ${backendHotel.price.perNight} /night`
       : "";
     const addr = backendHotel.location?.address || [backendHotel.location?.city, backendHotel.location?.country].filter(Boolean).join(", ");
-    const photos = backendHotel.photos && backendHotel.photos.length > 0 ? backendHotel.photos : (backendHotel.thumbnail ? [backendHotel.thumbnail] : []);
+    const normalizePhoto = (p: any): string | null => {
+      if (!p) return null;
+      if (typeof p === "string") return p;
+      // Try common keys returned by various sources
+      let candidate = p.url || p.orig || p.original || p.large || p.full || p.thumb || p.href;
+      if (typeof candidate !== "string") return null;
+      if (candidate.startsWith("//")) candidate = "https:" + candidate;
+      // Fill in worldota size placeholders if present
+      if (candidate.includes("%7Bsize%7D") || candidate.includes("{size}") || candidate.includes("%s")) {
+        candidate = candidate.replace(/%7Bsize%7D|\{size\}|%s/g, "1024x768");
+      }
+      return candidate;
+    };
+    const photoUrls = (backendHotel.photos as any[] | undefined)
+      ?.map(normalizePhoto)
+      .filter((u): u is string => typeof u === "string" && !!u) || [];
+    const photos = photoUrls.length > 0
+      ? photoUrls
+      : (typeof backendHotel.thumbnail === "string" && backendHotel.thumbnail
+        ? [backendHotel.thumbnail]
+        : []);
     return (
       <div className={`ListingDetailPage nc-ListingStayDetailPage ${className}`} data-nc-id="ListingStayDetailPage">
         <div className="container py-6">
@@ -896,10 +919,24 @@ const ListingStayDetailPage: FC<ListingStayDetailPageProps> = ({
             {backendHotel.rating ? ` · Rating ${backendHotel.rating}` : null}
             {addr ? ` · ${addr}` : null}
           </div>
-          {photos.length > 0 && (
+          {(
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">
-              {photos.slice(0, 9).map((src, idx) => (
-                <img key={idx} src={src} alt={backendHotel.name} className="w-full h-60 object-cover rounded-xl" />
+              {(photos.length > 0 ? photos.slice(0, 9) : [
+                "https://via.placeholder.com/800x600?text=Hotel+Photo",
+                "https://via.placeholder.com/800x600?text=Hotel+Photo",
+                "https://via.placeholder.com/800x600?text=Hotel+Photo",
+              ]).map((src, idx) => (
+                <img
+                  key={idx}
+                  src={src}
+                  alt={backendHotel.name}
+                  className="w-full h-60 object-cover rounded-xl bg-neutral-200 dark:bg-neutral-800"
+                  onError={(e) => {
+                    const el = e.currentTarget as HTMLImageElement;
+                    if (el.src.includes("placeholder")) return;
+                    el.src = "https://via.placeholder.com/800x600?text=Hotel+Photo";
+                  }}
+                />
               ))}
             </div>
           )}
@@ -966,6 +1003,34 @@ const ListingStayDetailPage: FC<ListingStayDetailPageProps> = ({
               </div>
             )}
           </div>
+          {(backendHotel.phone || backendHotel.email || backendHotel.postalCode) && (
+            <div className="mt-6">
+              <h3 className="font-semibold">Contact</h3>
+              <div className="text-neutral-600 dark:text-neutral-300 mt-2 space-y-1">
+                {backendHotel.phone ? <div>Phone: {backendHotel.phone}</div> : null}
+                {backendHotel.email ? <div>Email: {backendHotel.email}</div> : null}
+                {backendHotel.postalCode ? <div>Postal code: {backendHotel.postalCode}</div> : null}
+              </div>
+            </div>
+          )}
+          {backendHotel.location?.latitude != null && backendHotel.location?.longitude != null && (
+            <div className="mt-10">
+              <h3 className="font-semibold">Location</h3>
+              <div className="w-full h-72 rounded-xl overflow-hidden mt-2">
+                <MapContainer
+                  center={[backendHotel.location.latitude as number, backendHotel.location.longitude as number] as any}
+                  zoom={13}
+                  style={{ height: "100%", width: "100%" }}
+                >
+                  <TileLayer
+                    attribution='&copy; <a href="http://osm.org/copyright">OpenStreetMap</a> contributors'
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  />
+                  <CustomMarker position={[backendHotel.location.latitude as number, backendHotel.location.longitude as number] as any} color="#1d4ed8" />
+                </MapContainer>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
